@@ -1,0 +1,172 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Last Minute Risk Assessment</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        margin: 0;
+        padding: 10px;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: auto;
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 20px;
+    }
+
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 10px;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .checkbox-group label {
+        font-weight: normal;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 5px 0;
+    }
+
+    .critical {
+        color: red;
+        font-weight: bold;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+        background: #007BFF;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+    }
+
+    .pdf-hide {
+        display: none;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container" id="formArea">
+
+<h1>Last Minute Risk Assessment</h1>
+
+<label>Employee(s)</label>
+<input type="text">
+
+<div class="grid">
+    <div>
+        <label>Date</label>
+        <input type="date">
+    </div>
+    <div>
+        <label>Time</label>
+        <input type="time">
+    </div>
+</div>
+
+<label>Task Description</label>
+<textarea rows="3"></textarea>
+
+<h3>Areas to Consider</h3>
+
+<div class="checkbox-group">
+    <label><input type="checkbox"> Standard PPE</label>
+    <label><input type="checkbox"> Special / Additional PPE</label>
+    <label><input type="checkbox"> Body Positioning</label>
+    <label><input type="checkbox"> Line of Fire</label>
+    <label><input type="checkbox"> Pinch Points</label>
+    <label><input type="checkbox"> Slip, Trip Surfaces</label>
+    <label><input type="checkbox"> Cords, Hoses</label>
+    <label><input type="checkbox"> Housekeeping</label>
+    <label><input type="checkbox"> Fall Prevention</label>
+    <label><input type="checkbox"> Overhead Hazards</label>
+    <label><input type="checkbox"> Hoisting / Rigging</label>
+    <label><input type="checkbox"> Communications</label>
+    <label><input type="checkbox"> Environment / Weather</label>
+</div>
+
+<h3 class="critical">Life Critical Activities (JSA Required)</h3>
+
+<div class="checkbox-group">
+    <label><input type="checkbox"> Lock Out / Tag Out</label>
+    <label><input type="checkbox"> Hot Work</label>
+    <label><input type="checkbox"> Excavation / Damage Prevention</label>
+    <label><input type="checkbox"> Confined Space</label>
+</div>
+
+<label>Other Notes</label>
+<textarea rows="3"></textarea>
+
+</div>
+
+<button onclick="generatePDF()">Save as PDF</button>
+
+<script>
+async function generatePDF() {
+    const { jsPDF } = window.jspdf;
+
+    const element = document.getElementById("formArea");
+
+    const canvas = await html2canvas(element, {
+        scale: 2
+    });
+
+    const imgData = canvas.toDataURL("image/png");
+
+    const pdf = new jsPDF("p", "mm", "a4");
+
+    const imgWidth = 190;
+    const pageHeight = 297;
+    const imgHeight = canvas.height * imgWidth / canvas.width;
+
+    let position = 10;
+
+    pdf.addImage(imgData, "PNG", 10, position, imgWidth, imgHeight);
+
+    const now = new Date();
+    const filename = `Risk_Assessment_${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}_${now.getHours()}${now.getMinutes()}.pdf`;
+
+    pdf.save(filename);
+}
+</script>
+
+</body>
+</html>
